@@ -4,17 +4,27 @@
 	import Konfigurator from './lib/Konfigurator.svelte';
 	import Zeichnung from './lib/Zeichnung.svelte';
 	import { HOTSPOTS, SPECS, RENDERINGS } from './lib/data.js';
-	import { ui, openHotspot } from './lib/state.svelte.js';
+	import { ui, config, openHotspot } from './lib/state.svelte.js';
 	import { setMusic, setStueck, hasRecording } from './lib/audio.js';
 
 	// true = Aufnahme gefunden, false = Ersatz-Version (Datei fehlt in static/audio)
 	let echt = $state(true);
 
-	function toggleMusic() {
+		function toggleMusic() {
 		ui.music = !ui.music;
+		// Musik braucht den Bogen: beim Abspielen kommt er zurück
+		if (ui.music) config.bogen = true;
 		setMusic(ui.music);
 		echt = hasRecording();
 	}
+
+	// ohne Bogen keine Musik: wird der Bogen ausgeschaltet, hört die Musik auf
+	$effect(() => {
+		if (!config.bogen && ui.music) {
+			ui.music = false;
+			setMusic(false);
+		}
+	});
 
 	// welches Stück spielt: 0 = Prélude, 1 = Bourrées
 	const STUECK_NAMEN = ['Prélude', 'Bourrées'];
